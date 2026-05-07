@@ -1,0 +1,34 @@
+services:
+  # Backend API Service
+  - type: web
+    name: codejam-backend
+    env: node
+    plan: free
+    buildCommand: cd app/server && npm install && npm run build
+    startCommand: cd app/server && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        value: your-super-secret-jwt-key-change-this-in-production-builderspace-2024
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: GOOGLE_CLIENT_ID
+        value: your-google-client-id-here
+      - key: GOOGLE_CLIENT_SECRET
+        value: your-google-client-secret-here
+      - key: FRONTEND_URL
+        value: https://app-nu-one-60.vercel.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: codejam-db
+          property: connectionString
+
+databases:
+  - name: codejam-db
+    databaseName: codejam
+    user: codejam_user
+    plan: free
