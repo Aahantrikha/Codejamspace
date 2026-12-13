@@ -1,3 +1,5 @@
+> **Status note (2026-12-13):** This deployment document is a historical guide, not a verified statement of current hosting or readiness. The frontend URL previously listed for this project returned HTTP 200, but no backend URL or end-to-end workflow was verified. Review current source, provider configuration, environment variables, and all placeholders before following these steps.
+
 # CodeJam GCP Deployment Guide
 
 ## Prerequisites
