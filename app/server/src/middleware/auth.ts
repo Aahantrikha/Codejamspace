@@ -32,7 +32,11 @@ export const authenticateToken = async (
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
       userId: string;
       email: string;
+      type?: string;
     };
+    if (decoded.type === 'refresh' || !decoded.userId) {
+      return res.status(403).json({ error: 'Invalid access token' });
+    }
 
     // Verify user still exists
     const user = await db.query.users.findFirst({
@@ -73,7 +77,13 @@ export const optionalAuth = async (
       const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
         userId: string;
         email: string;
+        type?: string;
       };
+
+      if (decoded.type === 'refresh' || !decoded.userId) {
+        next();
+        return;
+      }
 
       const user = await db.query.users.findFirst({
         where: eq(users.id, decoded.userId),

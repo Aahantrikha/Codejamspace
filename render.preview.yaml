@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: aahan-codejam-preview
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev --prefix app && npm run build --prefix app && npm ci --include=dev --prefix app/server && npm run build --prefix app/server
+    startCommand: cd app/server && npm run db:migrate && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: 'true'
+      - key: FRONTEND_URL
+        value: https://aahan-codejam-preview.onrender.com
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

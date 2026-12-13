@@ -10,14 +10,8 @@ const getApiBaseUrl = () => {
     return '/api';
   }
   
-  // If accessing from network (not localhost), use the same host for API
-  const currentHost = window.location.hostname;
-  if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-    return `http://${currentHost}:3001/api`;
-  }
-  
-  // Default to localhost
-  return 'http://localhost:3001/api';
+  // The production preview serves the API and frontend from one origin.
+  return '/api';
 };
 
 const API_BASE_URL = getApiBaseUrl();

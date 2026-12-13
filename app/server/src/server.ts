@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
+import path from 'node:path';
 
 // Import database connection
 import { connectDB } from './db/connection.js';
@@ -31,6 +32,7 @@ try {
   await connectDB();
   console.log('✅ PostgreSQL connected - all features available');
 } catch (error) {
+  if (process.env.NODE_ENV === 'production') throw error;
   console.warn('⚠️  PostgreSQL connection failed - server will run in limited mode');
   console.warn('   Some features may not work without database connection');
   console.warn('   Error:', error instanceof Error ? error.message : 'Unknown error');
@@ -78,10 +80,8 @@ app.use(cors({
       
       console.log('[CORS] Allowed origins:', allowedOrigins);
       
-      // Allow all Vercel preview deployments
       if (!origin || 
-          allowedOrigins.includes(origin) || 
-          origin.includes('vercel.app')) {
+          allowedOrigins.includes(origin)) {
         console.log('[CORS] Origin allowed');
         callback(null, true);
       } else {
@@ -114,6 +114,9 @@ app.get('/health', (req, res) => {
 
 // Test connection page
 app.get('/test-connection.html', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'Route not found' });
+  }
   res.send(`<!DOCTYPE html>
 <html>
 <head>
@@ -221,10 +224,20 @@ app.use('/api/teams', teamRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// 404 handler
-app.use('*', (req, res) => {
-  res.status(404).json({ error: 'Route not found' });
-});
+if (process.env.SERVE_FRONTEND === 'true') {
+  const frontendDist = path.resolve(import.meta.dirname, '../../dist');
+  app.use(express.static(frontendDist));
+  app.get('*', (req, res) => {
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ error: 'Route not found' });
+    }
+    return res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+} else {
+  app.use('*', (_req, res) => {
+    res.status(404).json({ error: 'Route not found' });
+  });
+}
 
 // Global error handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

@@ -12,11 +12,16 @@ if (!DATABASE_URL) {
   throw new Error('DATABASE_URL environment variable is not set');
 }
 
+// Require server certificate and hostname verification in production.
+const connectionUrl = new URL(DATABASE_URL);
+if (process.env.NODE_ENV === 'production') {
+  connectionUrl.searchParams.set('sslmode', 'verify-full');
+}
+
 // Create PostgreSQL connection pool
 const pool = new Pool({
-  connectionString: DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-  max: 20,
+  connectionString: connectionUrl.toString(),
+  max: 5,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
 });
