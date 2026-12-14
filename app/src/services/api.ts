@@ -136,7 +136,7 @@ class ApiService {
   }
 
   async getStartup(id: string) {
-    return this.request<{ startup: any; hasApplied: boolean }>(`/startups/${id}`);
+    return this.request<{ startup: any; hasApplied: boolean; isFounder: boolean }>(`/startups/${id}`);
   }
 
   async createStartup(data: {
@@ -144,6 +144,7 @@ class ApiService {
     description: string;
     stage: string;
     skillsNeeded?: string[];
+    logo?: string;
   }) {
     return this.request<{
       message: string;
@@ -173,7 +174,7 @@ class ApiService {
   }
 
   async getHackathon(id: string) {
-    return this.request<{ hackathon: any; hasApplied: boolean }>(`/hackathons/${id}`);
+    return this.request<{ hackathon: any; hasApplied: boolean; isCreator: boolean }>(`/hackathons/${id}`);
   }
 
   async createHackathon(data: {
@@ -182,6 +183,7 @@ class ApiService {
     teamSize: number;
     deadline: Date;
     skillsNeeded?: string[];
+    logo?: string;
   }) {
     return this.request<{
       message: string;

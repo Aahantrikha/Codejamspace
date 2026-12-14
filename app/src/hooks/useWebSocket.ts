@@ -4,8 +4,8 @@ import { useAuth } from '@/context/AuthContext';
 export function useWebSocket() {
   const { user } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
-  const heartbeatIntervalRef = useRef<NodeJS.Timeout>();
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heartbeatIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const messageHandlersRef = useRef<Set<(data: any) => void>>(new Set());
   const isConnectingRef = useRef(false);
   const shouldReconnectRef = useRef(true);

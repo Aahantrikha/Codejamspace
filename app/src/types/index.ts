@@ -18,6 +18,7 @@ export type User = {
 }
 
 export type Startup = {
+  logo?: string;
   id: string;
   founderId: string;
   name: string;
@@ -36,6 +37,7 @@ export type Startup = {
 }
 
 export type Hackathon = {
+  logo?: string;
   id: string;
   creatorId: string;
   name: string;
