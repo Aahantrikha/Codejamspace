@@ -143,9 +143,9 @@ Visit http://localhost:5173 to see the app!
 - **Region:** Singapore (nearest available region to India)
 - **Support:** [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
-The free preview may take about 50 seconds to wake after a period of inactivity.
+The free preview may sleep after inactivity and can take time to wake.
 
-> **Preview status:** The frontend and basic `/health` endpoint respond, but `/api/health` currently returns 404 and database-backed sign-in, persistence, and collaboration flows have not passed verification. Do not use real accounts or data until this notice is removed.
+> **Preview status:** The latest check timed out on both `/health` and `/api/health`. Availability is currently unverified; database-backed sign-in, persistence, and collaboration have not passed verification. Do not use real accounts or data.
 ## 📦 Deployment
 
 Deploy to Google Cloud Platform (GCP) using Cloud Run.
@@ -254,7 +254,7 @@ This project is licensed under the MIT License.
 
 - Check the documentation in the `/docs` folder
 - Open an issue on GitHub
-- Contact: your-email@example.com
+- Contact: [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
 ## 🎉 Acknowledgments
 
