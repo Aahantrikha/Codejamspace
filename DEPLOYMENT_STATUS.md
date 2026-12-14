@@ -1,68 +1,14 @@
-# 🚀 CODEJAM DEPLOYMENT STATUS
+# Codejamspace deployment status
 
-## ✅ COMPLETED DEPLOYMENTS
+| Item | Current state |
+|---|---|
+| Preview source | `deployment/free-render` (draft PR #2) |
+| Hosting | One Render Free web service for the Vite frontend, Express API, and WebSocket endpoint |
+| Database | Fresh, isolated Neon database required before first deploy |
+| Deployment | Prepared, not deployed or live-verified |
 
-### Frontend (Vercel) - ✅ DEPLOYED
-- **URL**: https://app-nu-one-60.vercel.app
-- **Status**: Live and running
-- **Platform**: Vercel
-- **Build**: Automatic from Git
+The canonical Blueprint creates no database and contains no database credentials. Render generates a unique JWT secret; provide a separate Neon demo connection string through the secret `DATABASE_URL` variable. The Blueprint applies checked-in Drizzle migrations during the build and fails the build if migration fails.
 
-### Backend (Render) - 🔄 READY TO DEPLOY
-- **Status**: Code ready, needs manual deployment
-- **Platform**: Render
-- **Database**: PostgreSQL (to be created)
+Do not point this preview at the database used by the existing app. Do not push or merge this preview to `main` as part of deployment. Google OAuth remains disabled until valid credentials are supplied.
 
-## 📋 NEXT STEPS FOR BACKEND
-
-### 1. Create GitHub Repository
-```bash
-# Go to https://github.com/new
-# Repository name: codejam-backend
-# Make it Public
-```
-
-### 2. Push Code
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/codejam-backend.git
-git branch -M main
-git push -u origin main
-```
-
-### 3. Deploy on Render
-1. Go to https://render.com
-2. Connect GitHub repository
-3. Configure as Node.js service
-4. Add PostgreSQL database
-5. Set environment variables
-
-## 🔧 CONFIGURATION FILES READY
-
-- ✅ `app/server/.env.production` - Production environment variables
-- ✅ `app/.env.production` - Frontend production config
-- ✅ PostgreSQL schema ready
-- ✅ All dependencies installed
-- ✅ Build scripts configured
-
-## 🌐 EXPECTED FINAL URLS
-
-- **Frontend**: https://app-nu-one-60.vercel.app (✅ Live)
-- **Backend**: https://YOUR_SERVICE_NAME.onrender.com (🔄 Pending)
-- **API**: https://YOUR_SERVICE_NAME.onrender.com/api (🔄 Pending)
-
-## 📖 DETAILED INSTRUCTIONS
-
-See `RENDER_DEPLOYMENT_INSTRUCTIONS.md` for step-by-step backend deployment guide.
-
-## 🎯 PROJECT FEATURES READY
-
-- ✅ User authentication (email + Google OAuth)
-- ✅ Startup and hackathon posting
-- ✅ Application system
-- ✅ Team formation
-- ✅ Real-time messaging
-- ✅ Builder spaces
-- ✅ Task management
-- ✅ Shared links
-
-All features will be fully functional once backend is deployed!
+See [`render-deploy.md`](render-deploy.md) for the current setup and verification steps. Older deployment claims and manual instructions have been removed.

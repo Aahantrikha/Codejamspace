@@ -19,7 +19,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Create PostgreSQL connection pool
-const pool = new Pool({
+export const pool = new Pool({
   connectionString: connectionUrl.toString(),
   max: 5,
   idleTimeoutMillis: 30000,
