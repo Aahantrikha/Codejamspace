@@ -144,6 +144,8 @@ Visit http://localhost:5173 to see the app!
 - **Support:** [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
 The free preview may take about 50 seconds to wake after a period of inactivity.
+
+> **Preview status:** The frontend and basic `/health` endpoint respond, but `/api/health` currently returns 404 and database-backed sign-in, persistence, and collaboration flows have not passed verification. Do not use real accounts or data until this notice is removed.
 ## 📦 Deployment
 
 Deploy to Google Cloud Platform (GCP) using Cloud Run.
