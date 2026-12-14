@@ -137,6 +137,13 @@ npm run dev
 
 Visit http://localhost:5173 to see the app!
 
+## 🌐 Live Preview
+
+- **Application:** https://aahan-codejam-preview.onrender.com
+- **Region:** Singapore (nearest available region to India)
+- **Support:** [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
+
+The free preview may take about 50 seconds to wake after a period of inactivity.
 ## 📦 Deployment
 
 Deploy to Google Cloud Platform (GCP) using Cloud Run.
