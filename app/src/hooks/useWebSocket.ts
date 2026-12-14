@@ -4,10 +4,11 @@ import { useAuth } from '@/context/AuthContext';
 export function useWebSocket() {
   const { user } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
-  const heartbeatIntervalRef = useRef<NodeJS.Timeout>();
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heartbeatIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const messageHandlersRef = useRef<Set<(data: any) => void>>(new Set());
   const isConnectingRef = useRef(false);
+  const shouldReconnectRef = useRef(true);
 
   const connect = useCallback(() => {
     if (!user?.id) return;
@@ -30,31 +31,16 @@ export function useWebSocket() {
       return;
     }
 
-    isConnectingRef.current = true;
+    const token = localStorage.getItem('kaivan_token');
+    if (!token) return;
 
-    // Automatically detect the correct WebSocket URL
-    const currentHost = window.location.hostname;
-    let wsBaseUrl: string;
-    
-    if (import.meta.env.VITE_API_URL) {
-      // Use environment variable if set
-      const apiUrl = import.meta.env.VITE_API_URL;
-      wsBaseUrl = apiUrl.replace('/api', '').replace('http://', 'ws://').replace('https://', 'wss://');
-    } else if (import.meta.env.DEV) {
-      // In development, use proxy (relative to current origin)
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      wsBaseUrl = `${protocol}//${window.location.host}`;
-    } else if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      // If accessing from network, use the same host
-      wsBaseUrl = `ws://${currentHost}:3001`;
-    } else {
-      // Default to localhost
-      wsBaseUrl = 'ws://localhost:3001';
-    }
-    
-    const wsUrl = `${wsBaseUrl}/ws?userId=${user.id}`;
+    isConnectingRef.current = true;
+    shouldReconnectRef.current = true;
+    const apiOrigin = new URL(import.meta.env.VITE_API_URL || '/api', window.location.origin).origin;
+    const wsBaseUrl = apiOrigin.replace(/^http/, 'ws');
+    const wsUrl = `${wsBaseUrl}/ws`;
     console.log('[WebSocket] Connecting to:', wsUrl);
-    const ws = new WebSocket(wsUrl);
+    const ws = new WebSocket(wsUrl, ['codejam-v1', `jwt.${token}`]);
 
     ws.onopen = () => {
       console.log('[WebSocket] Connected successfully');
@@ -84,10 +70,12 @@ export function useWebSocket() {
       isConnectingRef.current = false;
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      if (wsRef.current !== ws) return;
       console.log('[WebSocket] Disconnected, will reconnect in 3s');
       wsRef.current = null;
       isConnectingRef.current = false;
+      if (event.code === 1008) shouldReconnectRef.current = false;
       
       // Clear heartbeat interval
       if (heartbeatIntervalRef.current) {
@@ -96,17 +84,18 @@ export function useWebSocket() {
       }
       
       // Attempt to reconnect after 3 seconds
-      reconnectTimeoutRef.current = setTimeout(() => {
-        if (user?.id) {
-          connect();
-        }
-      }, 3000);
+      if (shouldReconnectRef.current) {
+        reconnectTimeoutRef.current = setTimeout(() => {
+          if (shouldReconnectRef.current && user?.id) connect();
+        }, 3000);
+      }
     };
 
     wsRef.current = ws;
   }, [user?.id]);
 
   const disconnect = useCallback(() => {
+    shouldReconnectRef.current = false;
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
     }

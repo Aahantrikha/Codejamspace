@@ -2,6 +2,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import type { Server } from 'http';
 import { eq, and } from 'drizzle-orm';
 import { db, teamMembers, teamSpaces, startups, hackathons } from '../db/index.js';
+import { verifyToken } from '../utils/jwt.js';
 
 /**
  * Message types for WebSocket communication
@@ -121,14 +122,26 @@ export class MessageBroadcastService {
    * @param req - HTTP request
    */
   private handleConnection(ws: WebSocket, req: any): void {
-    // Extract userId from query parameters or headers
-    const url = new URL(req.url || '', `http://${req.headers.host}`);
-    const userId = url.searchParams.get('userId');
+    const protocols = String(req.headers['sec-websocket-protocol'] || '')
+      .split(',').map((protocol: string) => protocol.trim());
+    const token = protocols.find((protocol: string) => protocol.startsWith('jwt.'))?.slice(4);
+    let userId: string | undefined;
+    try {
+      const claims = token && verifyToken(token);
+      if (claims && typeof claims !== 'string' && claims.type !== 'refresh' &&
+          typeof claims.userId === 'string') {
+        userId = claims.userId;
+      }
+    } catch {
+      // A missing, expired, or invalid token is rejected below.
+    }
 
     if (!userId) {
-      ws.close(1008, 'User ID required');
+      ws.close(1008, 'Authentication required');
       return;
     }
+
+    this.connections.get(userId)?.ws.close(1000, 'Replaced by a new connection');
 
     // Store connection
     this.connections.set(userId, {
@@ -159,7 +172,7 @@ export class MessageBroadcastService {
 
     // Handle disconnection
     ws.on('close', () => {
-      this.handleDisconnection(userId);
+      this.handleDisconnection(userId, ws);
     });
 
     // Handle errors
@@ -201,7 +214,8 @@ export class MessageBroadcastService {
    * 
    * @param userId - User ID
    */
-  private handleDisconnection(userId: string): void {
+  private handleDisconnection(userId: string, ws: WebSocket): void {
+    if (this.connections.get(userId)?.ws !== ws) return;
     this.connections.delete(userId);
     console.log(`🔌 User ${userId} disconnected from WebSocket`);
 

@@ -245,7 +245,7 @@ This project is licensed under the MIT License.
 
 - Check the documentation in the `/docs` folder
 - Open an issue on GitHub
-- Contact: your-email@example.com
+- Contact: [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
 ## 🎉 Acknowledgments
 
