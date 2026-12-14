@@ -2,6 +2,7 @@ services:
   - type: web
     name: aahan-codejam-preview
     runtime: node
+    region: singapore
     plan: free
     buildCommand: npm ci --include=dev --prefix app && npm run build --prefix app && npm ci --include=dev --prefix app/server && npm run build --prefix app/server && cd app/server && npm run db:migrate:deploy && npm prune --omit=dev
     startCommand: cd app/server && npm start
